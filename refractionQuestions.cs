@@ -20,7 +20,6 @@ namespace Physics_Simulation
         public refractionQuestions()
         {
             InitializeComponent();
-            this.FormBorderStyle = FormBorderStyle.None;
         }
 
         private class AltKeyFilter : IMessageFilter
@@ -53,8 +52,8 @@ namespace Physics_Simulation
                 glossary.Font.FontFamily, this.Width / 80);
 
 
-            glossary.Location = new Point(ClientSize.Width / 100 * 20,
-                Convert.ToInt32(this.Height / 2));
+            //glossary.Location = new Point(ClientSize.Width / 100 * 20,
+               // Convert.ToInt32(this.Height / 2));
 
             glossary.Padding = new System.Windows.Forms.Padding(
                 this.Width / 60, 0, 0, this.Height / 100);
@@ -62,17 +61,27 @@ namespace Physics_Simulation
             // Sets the active colour of the link label to pink for dark mode
             glossary.ActiveLinkColor = Color.Pink;
 
-     
             // Puts the back arrow in the top left hand corner
-            bArrow.Location = new Point(0, 0);
+            bArrow.Size = new Size(this.Height / 15, this.Height / 15);
+            bArrow.Padding = new Padding(20, 100, 0, 0);
 
 
             // sets up the fade in animatino
             this.Opacity = 0;
             fadeIn.Enabled = true;
 
-            // Sizes the back arrow
-            bArrow.Size = new Size(ClientSize.Height / 10, ClientSize.Height / 10);
+
+            // Sets up the generate question button
+
+            generateQuestion.FlatStyle = FlatStyle.Flat;
+            generateQuestion.FlatAppearance.BorderSize = 3;
+            generateQuestion.FlatAppearance.BorderColor = Color.White;
+            generateQuestion.BackColor = Color.Black;
+            generateQuestion.ForeColor = Color.White;
+            generateQuestion.FlatAppearance.MouseOverBackColor = Color.Blue;
+            generateQuestion.Margin = new System.Windows.Forms.Padding(
+                this.Width / 80, this.Height / 100, this.Width / 80, this.Height / 100);
+
 
 
 
@@ -103,7 +112,6 @@ namespace Physics_Simulation
             stats.Font = new Font(stats.Font.FontFamily,
                 this.Width / 80);
 
-            flowLayoutPanel2.Size = new Size(this.Width, this.Height / 20);
 
 
             //Adds some margins between controls
@@ -144,11 +152,8 @@ namespace Physics_Simulation
             promptText.Hide();
 
 
-            // Allow animaton on no power save
-            if (systemWideVariables.powerSave == false)
-            {
                 linesAnimate.Enabled = true;
-            }
+            
 
         }
 
@@ -190,12 +195,9 @@ namespace Physics_Simulation
 
         private void bArrow_MouseEnter(object sender, EventArgs e)
         {
-            // Slighly increases the size of the bArrow in non power save
-
-            if (systemWideVariables.powerSave == false)
-            {
+  
                 bArrow.BackgroundImageLayout = ImageLayout.Stretch;
-            }
+            
         }
 
         private void bArrow_MouseLeave(object sender, EventArgs e)
@@ -564,6 +566,7 @@ namespace Physics_Simulation
             else if ( generateQuestion.Text == "Check Answer")
             {
                 generateQuestion.Enabled = false;
+               
 
                 // Shows if the user got it correct or not and updates the stats
                 if (mParameter.Text == Convert.ToString(answer))
@@ -617,14 +620,7 @@ namespace Physics_Simulation
 
         private void tableLayoutPanel1_CellPaint(object sender, TableLayoutCellPaintEventArgs e)
         {
-            // If it is [0,1] then the bg of it will change to the right colour
-            if (e.Column == 1 && e.Row == 2)
-            {
 
-                
-                e.Graphics.FillRectangle(new SolidBrush(Color.White), e.CellBounds); 
-
-            }
 
         }
 
@@ -696,11 +692,37 @@ namespace Physics_Simulation
 
         private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
-            // for power save, disabled animation in form_Load
-            if (systemWideVariables.powerSave)
+            using (Pen connectorPen = new Pen(Color.White, 3))
             {
-                initDraw();
+                for (int index = 1; index <= 2; index++)
+                {
+                    float startY = generateQuestion.Top +
+                        generateQuestion.Height * index / 3f;
+                    float entryOffset = flowLayoutPanel1.Width * index / 3f;
+                    float routeOffset = index == 1 ? 60 : 36;
+                    float leftRouteX = Math.Max(0, generateQuestion.Left - routeOffset);
+                    float rightRouteX = generateQuestion.Right + routeOffset;
+
+                    e.Graphics.DrawLines(connectorPen, new[]
+                    {
+                        new PointF(generateQuestion.Left, startY),
+                        new PointF(leftRouteX, startY),
+                        new PointF(leftRouteX, flowLayoutPanel1.Top),
+                        new PointF(flowLayoutPanel1.Left + entryOffset, flowLayoutPanel1.Top)
+                    });
+
+                    e.Graphics.DrawLines(connectorPen, new[]
+                    {
+                        new PointF(generateQuestion.Right, startY),
+                        new PointF(rightRouteX, startY),
+                        new PointF(rightRouteX, flowLayoutPanel1.Top),
+                        new PointF(flowLayoutPanel1.Right - entryOffset, flowLayoutPanel1.Top)
+                    });
+                }
             }
+
+
+            
         }
 
 
@@ -739,17 +761,34 @@ namespace Physics_Simulation
 
         private void glossary_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
+            
             // Opens a link to a useful info page
-            System.Diagnostics.Process.Start("https://www.savemyexams.com/a-level/physics/aqa/17/revision-notes/3-waves/3-5-refraction/3-5-2-snells-law/");
-            // redraws the diagram accordingly.
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "https://www.savemyexams.com/a-level/physics/aqa/17/revision-notes/3-waves/3-5-refraction/3-5-2-snells-law/",
+                UseShellExecute = true
+            };
+            System.Diagnostics.Process.Start(psi);
 
 
-            initDraw();
+            
+
+                initDraw();
         }
 
         private void flowLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
+            int borderThickness = 3;
+            Color borderColor = Color.White;
 
+            ControlPaint.DrawBorder(
+                e.Graphics,
+                flowLayoutPanel1.ClientRectangle,
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Left
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Top
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Right
+                borderColor, borderThickness, ButtonBorderStyle.Solid  // Bottom
+            );
         }
     }
 }

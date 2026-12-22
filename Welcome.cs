@@ -21,10 +21,17 @@ namespace Physics_Simulation
     public partial class welcomeScreen : Form
 
     {
+        private readonly System.Windows.Forms.Timer buttonTextAnimationTimer;
+        private string nextRefractionText;
+        private string nextQuestionsText;
+        private int buttonTextAnimationStep;
+        private Size bArrowBaseSize;
 
         public welcomeScreen()
         {
             InitializeComponent();
+            buttonTextAnimationTimer = new System.Windows.Forms.Timer { Interval = 15 };
+            buttonTextAnimationTimer.Tick += buttonTextAnimation_Tick;
 
             this.DoubleBuffered = true;
 
@@ -38,10 +45,9 @@ namespace Physics_Simulation
         // Used for all winforms so made public
         public class systemWideVariables
         {
-            public static string titleVersion = "V1.2.0";
+            public static string titleVersion = "V1.3.0";
             public static string whichSim = "";
             public static bool isRandom = true;
-            public static bool powerSave = Settings.Default.powerSave;
         }
 
         private int initY;
@@ -55,9 +61,7 @@ namespace Physics_Simulation
         {
             bArrow.Enabled = false;
 
-            // only triggers if powersave is disabled
-            if (systemWideVariables.powerSave == false)
-            {
+  
 
                 getInitY();
                 int x = this.DesktopLocation.X;
@@ -72,8 +76,7 @@ namespace Physics_Simulation
                     count++;
 
                 }
-
-            }
+            
 
             this.Hide();
 
@@ -88,8 +91,7 @@ namespace Physics_Simulation
             this.Refresh();
             // Forces the initial frame to paint before sliding
 
-            if (!systemWideVariables.powerSave)
-            {
+    
                 int x = this.DesktopLocation.X;
                 int y = this.DesktopLocation.Y;
                 this.Location = new Point(x, initY);
@@ -100,7 +102,7 @@ namespace Physics_Simulation
                 fadeIn.Enabled = true;
                 bArrow.Enabled = true;
 
-            }
+            
         }
 
 
@@ -152,13 +154,11 @@ namespace Physics_Simulation
         {
 
 
-            // if power save is on or not
-            if (systemWideVariables.powerSave)
-            {
+      
                 energySaver.BackColor = Color.Red;
                 energySaver.FlatStyle = FlatStyle.Standard;
 
-            }
+            
 
         }
 
@@ -166,8 +166,12 @@ namespace Physics_Simulation
         {
 
 
+
+
             bArrow.Height -= 20;
             bArrow.Height -= 20;
+            bArrow.Size = new Size(bArrow.Width + 4, bArrow.Height + 4);
+            bArrowBaseSize = bArrow.Size;
 
             theme.FlatAppearance.BorderSize = 0;
             energySaver.FlatAppearance.BorderSize = 0;
@@ -188,6 +192,10 @@ namespace Physics_Simulation
             // Chnages font to a nicer one for both buttons
             wTxt.Font = new Font("Microsoft Sans Serif", 21, FontStyle.Bold);
             refractionInteract.Font = new Font("Microsoft Sans Serif", 20);
+            questions.Font = new Font("Microsoft Sans Serif", 20);
+
+            refractionInteract.FlatAppearance.BorderSize = 2;
+            questions.FlatAppearance.BorderSize = 2;
 
 
             // Keeps sizing consistant
@@ -203,10 +211,7 @@ namespace Physics_Simulation
 
             wTxt.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
 
-            // Enables screen animation if power save is off
-            if (systemWideVariables.powerSave == false)
-            {
-            }
+ 
 
 
 
@@ -243,8 +248,8 @@ namespace Physics_Simulation
         private void refraction_MouseLeave(object sender, EventArgs e)
         {
 
-            refractionInteract.BackColor = Color.White;
-            refractionInteract.ForeColor = Color.Black;
+            refractionInteract.BackColor = Color.Black;
+            refractionInteract.ForeColor = Color.White;
             wTxt.ForeColor = Color.White;
 
 
@@ -272,10 +277,7 @@ namespace Physics_Simulation
 
         private void welcomeScreen_FormClosed(object sender, FormClosedEventArgs e)
         {
-            // Not used anymore
-            Settings.Default.powerSave = systemWideVariables.powerSave;
-            Settings.Default.Save();
-            Application.Exit();
+
         }
 
         private void wTxt_MouseClick(object sender, MouseEventArgs e)
@@ -335,25 +337,8 @@ namespace Physics_Simulation
         private void energySaver_Click(object sender, EventArgs e)
         {
 
-            // Updates the global attribute by swapping value
-            if (systemWideVariables.powerSave == true)
-            {
-                systemWideVariables.powerSave = false;
 
-                energySaver.FlatStyle = FlatStyle.Flat;
-
-                energySaver.BackColor = Color.Transparent;
-
-            }
-            else
-            {
-                systemWideVariables.powerSave = true;
-
-                energySaver.FlatStyle = FlatStyle.Standard;
-
-                energySaver.BackColor = Color.Red;
-
-            }
+            
 
 
         }
@@ -363,17 +348,57 @@ namespace Physics_Simulation
 
         }
 
+        private void AnimateButtonTextChanges(string refractionText, string questionText)
+        {
+            nextRefractionText = refractionText;
+            nextQuestionsText = questionText;
+
+            if (!buttonTextAnimationTimer.Enabled)
+            {
+                buttonTextAnimationStep = 0;
+                buttonTextAnimationTimer.Start();
+            }
+        }
+
+        private void buttonTextAnimation_Tick(object sender, EventArgs e)
+        {
+            buttonTextAnimationStep++;
+            float fadeAmount = buttonTextAnimationStep <= 5
+                ? buttonTextAnimationStep / 5f
+                : (10 - buttonTextAnimationStep) / 5f;
+
+            foreach (Button button in new[] { refractionInteract, questions })
+            {
+                Color background = button.BackColor;
+                button.ForeColor = Color.FromArgb(
+                    (int)(Color.White.R + (background.R - Color.White.R) * fadeAmount),
+                    (int)(Color.White.G + (background.G - Color.White.G) * fadeAmount),
+                    (int)(Color.White.B + (background.B - Color.White.B) * fadeAmount));
+            }
+
+            if (buttonTextAnimationStep == 5)
+            {
+                refractionInteract.Text = nextRefractionText;
+                questions.Text = nextQuestionsText;
+            }
+            else if (buttonTextAnimationStep >= 10)
+            {
+                buttonTextAnimationTimer.Stop();
+                buttonTextAnimationStep = 0;
+                refractionInteract.ForeColor = Color.White;
+                questions.ForeColor = Color.White;
+            }
+        }
+
         private void questions_Click(object sender, EventArgs e)
         {
             if (questions.Text == "   Questions   ")
             {
-                refractionInteract.Text = "Quick Play";
-                questions.Text = "Custom";
+                AnimateButtonTextChanges("Quick Play", "Custom");
             }
             else if (questions.Text == "Custom")
             {
-                refractionInteract.Text = "Play Custom";
-                questions.Text = "Build questions";
+                AnimateButtonTextChanges("Play Custom", "Build questions");
 
             }
             else
@@ -392,8 +417,8 @@ namespace Physics_Simulation
 
         private void questions_MouseLeave(object sender, EventArgs e)
         {
-            questions.BackColor = Color.White;
-            questions.ForeColor = Color.Black;
+            questions.BackColor = Color.Black;
+            questions.ForeColor = Color.White;
         }
 
         private void bArrow_Click(object sender, EventArgs e)
@@ -401,17 +426,15 @@ namespace Physics_Simulation
 
             if (refractionInteract.Text == "Quick Play")
             {
-                refractionInteract.Text = "Interactive Mode";
-                questions.Text = "   Questions   ";
+                AnimateButtonTextChanges("Interactive Mode", "   Questions   ");
             }
             else if (refractionInteract.Text == "Play Custom")
             {
-                refractionInteract.Text = "Quick Play";
-                questions.Text = "Custom";
+                AnimateButtonTextChanges("Quick Play", "Custom");
             }
             else
             {
-                this.Close();
+                fadeOut.Enabled = true;
             }
 
 
@@ -421,7 +444,8 @@ namespace Physics_Simulation
 
         private void bArrow_MouseEnter(object sender, EventArgs e)
         {
-            bArrowSizeUp.Enabled = true;
+            bArrowSizeDown.Stop();
+            bArrowSizeUp.Start();
         }
 
         private void bArrowSize_Popup(object sender, PopupEventArgs e)
@@ -432,50 +456,41 @@ namespace Physics_Simulation
 
 
 
-        int countBArrow = 10;
         private void bArrowSize_Tick(object sender, EventArgs e)
         {
+            bArrowSizeDown.Stop();
 
+            Size targetSize = new Size(
+                bArrowBaseSize.Width + 10,
+                bArrowBaseSize.Height + 10);
+            bArrow.Size = new Size(
+                Math.Min(bArrow.Width + 2, targetSize.Width),
+                Math.Min(bArrow.Height + 2, targetSize.Height));
 
-            if (countBArrow >= 0)
+            if (bArrow.Size == targetSize)
             {
-                bArrow.Height++;
-                bArrow.Width++;
-                countBArrow--;
+                bArrowSizeUp.Stop();
             }
-
-            else
-            {
-                countBArrow = 10;
-                bArrowSizeUp.Enabled = false;
-            }
-
-
         }
 
         private void bArrow_MouseLeave(object sender, EventArgs e)
         {
-            bArrowSizeDown.Enabled = true;
+            bArrowSizeUp.Stop();
+            bArrowSizeDown.Start();
         }
 
         private void bArrowSIzeDown_Tick(object sender, EventArgs e)
         {
+            bArrowSizeUp.Stop();
             bArrow.BorderStyle = BorderStyle.None;
+            bArrow.Size = new Size(
+                Math.Max(bArrow.Width - 2, bArrowBaseSize.Width),
+                Math.Max(bArrow.Height - 2, bArrowBaseSize.Height));
 
-
-            if (countBArrow >= 0)
+            if (bArrow.Size == bArrowBaseSize)
             {
-                bArrow.Height--;
-                bArrow.Width--;
-                countBArrow--;
+                bArrowSizeDown.Stop();
             }
-
-            else
-            {
-                countBArrow = 10;
-                bArrowSizeDown.Enabled = false;
-            }
-
         }
 
 
@@ -492,23 +507,53 @@ namespace Physics_Simulation
 
         private void bArrow_MouseDown(object sender, MouseEventArgs e)
         {
-            bArrow.BorderStyle = BorderStyle.FixedSingle;
+            // bArrow.BorderStyle = BorderStyle.FixedSingle;
         }
 
         private void bArrow_MouseUp(object sender, MouseEventArgs e)
         {
-            bArrow.BorderStyle = BorderStyle.None;
+            // bArrow.BorderStyle = BorderStyle.None;
         }
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            if (wTxt.Text == "Refraction Simulation")
+            if (wTxt.Text == "Refraction Simulation\r\n")
             {
-                wTxt.Text = "Interactive mode redesign now available";
+                wTxt.Text = "Improved design (again)!!\r\n";
             }
             else
             {
-                wTxt.Text = "Refraction Simulation";
+                wTxt.Text = "Refraction Simulation\r\n";
+            }
+        }
+
+        private void bArrow_Paint(object sender, PaintEventArgs e)
+        {
+        }
+
+        private void questions_MouseDown(object sender, MouseEventArgs e)
+        {
+            wTxt.ForeColor = Color.Blue;
+        }
+
+        private void questions_MouseUp(object sender, MouseEventArgs e)
+        {
+            wTxt.ForeColor = Color.White;
+        }
+
+        private void fadeOut_Tick(object sender, EventArgs e)
+        {
+            // Gradually increase the form's opacity
+            if (this.Opacity > 0)
+            {
+                this.Opacity -= 0.1;
+            }
+
+            // When fully solid stop the timer
+            else
+            {
+                this.Close();
+                fadeIn.Enabled = false;
             }
         }
     }

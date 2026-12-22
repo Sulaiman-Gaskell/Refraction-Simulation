@@ -203,10 +203,9 @@ namespace Physics_Simulation
         {
             // Slighly increases the size of the bArrow in non power save
 
-            if (systemWideVariables.powerSave == false)
-            {
+         
                 bArrow.BackgroundImageLayout = ImageLayout.Stretch;
-            }
+            
         }
 
         private void qNameLabel_Click(object sender, EventArgs e)
@@ -294,12 +293,7 @@ namespace Physics_Simulation
 
         private void linesAnimate_Tick(object sender, EventArgs e)
         {
-            if (systemWideVariables.powerSave)
-            {
-                // incomplete need to fix
-                vertDrawPoint = this.Height - 1;
-                horzDrawPoint = this.Width - 1;
-            }
+
             if (vertDrawPoint < this.Height   || horzDrawPoint < this.Width)
             {
                 // calls the draw method to draw lines as per the pattern
@@ -422,12 +416,7 @@ namespace Physics_Simulation
 
         private void linesAnimateLeave_Tick(object sender, EventArgs e)
         {
-            if (systemWideVariables.powerSave)
-            {
-                // incomplete need to fix
-                vertDrawPoint = this.Height - 1;
-                horzDrawPoint = this.Width - 1;
-            }
+
             if (vertDrawPoint < this.Height || horzDrawPoint < this.Width)
             {
                 // calls the draw method to draw lines as per the pattern

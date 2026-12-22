@@ -44,7 +44,9 @@ namespace Physics_Simulation
 
         private void rInteract_Load(object sender, EventArgs e)
         {
-          
+
+            
+
 
             // Sets the active colour of the link label to pink for dark mode
             glossary.ActiveLinkColor = Color.Pink;
@@ -64,25 +66,9 @@ namespace Physics_Simulation
             // Start the fade to animate the form
             fadeIn.Enabled = true;
 
-
-
-            if (systemWideVariables.powerSave == false)
-            { 
                 // Animates the lines as the program is first opened and with power save disabled
                 linesAnimate.Enabled = true;
-            }
-            else
-            {
-                // else draw the base lines normally
-                // doesnt work so tried in tableLayoutPanel_Load
-                initDraw();
-                
-            }
-
             
-           
-            
-
         }
 
         private void configControls()
@@ -157,6 +143,8 @@ namespace Physics_Simulation
             // Puts the back arrow in the top left hand corner
             bArrow.Size = new Size(this.Height / 15, this.Height / 15);
             bArrow.Padding = new Padding(20, 50 ,0, 0);
+
+           
         }
 
 
@@ -204,6 +192,7 @@ namespace Physics_Simulation
             g.DrawLine(pen, this.Width / 100 * 50, this.Height / 100 * 50,
                 this.Width / 100 * 90, this.Height / 100 * 50);
 
+
         }
 
         private void fade_Tick(object sender, EventArgs e)
@@ -243,161 +232,174 @@ namespace Physics_Simulation
 
         private void DrawRays()
         {
-            // Creates a pen object to draw the incident ray
-            Pen aOIPen = new Pen(Color.Blue,7);
-    
-
-            // Creates another pen but for the refracted ray
-            Pen aORPen = new Pen(Color.OrangeRed, 7);
-
-            // Creates another pen but for the reflected ray
-            Pen aORePen = new Pen(Color.Blue, 7);
-
-            // Creates a graphics to draw on the tableLayoutPanel
-            Graphics rays = tableLayoutPanel1.CreateGraphics();
-
-            // Increases the quality of the line 
-            rays.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            
-
-            // Used as an arrow cap
-            AdjustableArrowCap bigArrow = new AdjustableArrowCap
-                (this.Height / 100, 
-                this.Width / 200);
-
-            // Refreshes the tableLayout panel to redraw everything
-            //tableLayoutPanel1.Refresh();
-      
-            
-
-
-            // Redraws the base lines apart from the first time this is called
-            initDraw();
-            
-            // Validation
-            if (double.TryParse(angleOfIncidence.Text, out double _)
-                && double.TryParse(refractiveIndex1.Text, out double _)
-                && double.TryParse(refractiveIndex2.Text, out double _)
-                && Convert.ToDouble(angleOfIncidence.Text) <= 90 
-                && Convert.ToDouble(angleOfIncidence.Text) >= 0
-                && Convert.ToDouble(refractiveIndex1.Text) >= 1
-                && Convert.ToDouble(refractiveIndex1.Text) <= 2.65
-                && Convert.ToDouble(refractiveIndex2.Text) >= 1
-                && Convert.ToDouble(refractiveIndex2.Text) <= 2.65
-                )
+            if (!linesAnimate.Enabled)
             {
-                // Converts aOI text from string to integer for x coord use
-                double angleI = (System.Convert.ToDouble(angleOfIncidence.Text))
-                    * Math.PI / 180;
-                
-                
-                // Sets the x and y coords of the start and end of the aOI and 
-                // based on the angle inputted
-     
-                double length = this.Width / 3;
-                double x1 = this.Width / 100 * 70;
-                double y1 = this.Height / 100 * 50;
-                double x2I = x1 - Math.Cos(angleI) * length;
-                double y2I = y1 - Math.Sin(angleI) * length;
-
-                // For the reflected line
-                double x2Re = x1 + Math.Cos(Math.PI - angleI) * length;
-                double y2Re = y1 + Math.Sin(Math.PI - angleI) * length;
+                // Creates a pen object to draw the incident ray
+                Pen aOIPen = new Pen(Color.Blue, 7);
 
 
-                // Calculates the angle of refracion
-                double angleR;
-                if (angleI != Math.PI / 2)
+                // Creates another pen but for the refracted ray
+                Pen aORPen = new Pen(Color.OrangeRed, 7);
+
+                // Creates another pen but for the reflected ray
+                Pen aORePen = new Pen(Color.Blue, 7);
+
+                // Creates a graphics to draw on the tableLayoutPanel
+                Graphics rays = tableLayoutPanel1.CreateGraphics();
+
+                // Increases the quality of the line 
+                rays.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+
+                // Used as an arrow cap
+                AdjustableArrowCap bigArrow = new AdjustableArrowCap
+                    (this.Height / 100,
+                    this.Width / 200);
+
+                // Refreshes the tableLayout panel to redraw everything
+                //tableLayoutPanel1.Refresh();
+
+
+
+
+                // Redraws the base lines apart from the first time this is called
+                initDraw();
+
+                // Validation
+                if (double.TryParse(angleOfIncidence.Text, out double _)
+                    && double.TryParse(refractiveIndex1.Text, out double _)
+                    && double.TryParse(refractiveIndex2.Text, out double _)
+                    && Convert.ToDouble(angleOfIncidence.Text) <= 90
+                    && Convert.ToDouble(angleOfIncidence.Text) >= 0
+                    && Convert.ToDouble(refractiveIndex1.Text) >= 1
+                    && Convert.ToDouble(refractiveIndex1.Text) <= 2.65
+                    && Convert.ToDouble(refractiveIndex2.Text) >= 1
+                    && Convert.ToDouble(refractiveIndex2.Text) <= 2.65
+                    )
                 {
-                    angleR = Math.Asin(Math.Sin(angleI) * 
-                        Convert.ToDouble(refractiveIndex1.Text) / 
-                        Convert.ToDouble(refractiveIndex2.Text));
-                }
-                else { angleR = Math.PI / 2; }
-
-                double angleRDegrees = Math.Round(angleR * 180 / Math.PI,1);
+                    // Converts aOI text from string to integer for x coord use
+                    double angleI = (System.Convert.ToDouble(angleOfIncidence.Text))
+                        * Math.PI / 180;
 
 
+                    // Sets the x and y coords of the start and end of the aOI and 
+                    // based on the angle inputted
 
-                // Calculates the end point for the aoR
-                double x2R = x1 + Math.Cos(angleR) * length;
-                double y2R = y1 + Math.Sin(angleR) * length;
+                    double length = this.Width / 3;
+                    double x1 = this.Width / 100 * 70;
+                    double y1 = this.Height / 100 * 50;
+                    double x2I = x1 - Math.Cos(angleI) * length;
+                    double y2I = y1 - Math.Sin(angleI) * length;
+
+                    // For the reflected line
+                    double x2Re = x1 + Math.Cos(Math.PI - angleI) * length;
+                    double y2Re = y1 + Math.Sin(Math.PI - angleI) * length;
 
 
-                // Draws a line using the AOIPen at the specified loactions
+                    // Calculates the angle of refracion
+                    double angleR;
+                    if (angleI != Math.PI / 2)
+                    {
+                        angleR = Math.Asin(Math.Sin(angleI) *
+                            Convert.ToDouble(refractiveIndex1.Text) /
+                            Convert.ToDouble(refractiveIndex2.Text));
+                    }
+                    else { angleR = Math.PI / 2; }
 
-             
-                rays.DrawLine(aOIPen, (float)x1, (float)y1, (float)x2I, (float)y2I);
-                
-               
+                    double angleRDegrees = Math.Round(angleR * 180 / Math.PI, 1);
 
-                // To get an arrow in the middle of the line draw another line ending in the middle
 
-                double arrowXI = (x1 + x2I) / 2;
-                double arrowYI = (y1 + y2I) / 2;
-                aOIPen.CustomEndCap = bigArrow;
-                rays.DrawLine(aOIPen, (float)x2I, (float)y2I, (float)arrowXI, (float)arrowYI);
 
-        
+                    // Calculates the end point for the aoR
+                    double x2R = x1 + Math.Cos(angleR) * length;
+                    double y2R = y1 + Math.Sin(angleR) * length;
 
-                // Draws the aOR ray
-                rays.DrawLine(aORPen, (float)x1, (float)y1, (float)x2R,(float)y2R);
 
-                // To get an arrow in the middle of the line draw another line ending in the middle
+                    // Draws a line using the AOIPen at the specified loactions
 
-                double arrowXR = (x1 + x2R) / 2;
-                double arrowYR = (y1 + y2R) / 2;
-                aORPen.CustomEndCap = bigArrow;
-                rays.DrawLine(aORPen, (float)x1, (float)y1, (float)arrowXR, (float)arrowYR);
 
-       
+                    rays.DrawLine(aOIPen, (float)x1, (float)y1, (float)x2I, (float)y2I);
 
-                if (double.IsNaN(angleRDegrees))
-                {
-                    aoR.Text = "Total internal reflection has occurred";
 
-                    // Draws the end point for the reflected ray
-                    rays.DrawLine(aORePen, (float)x1, (float)y1, (float)x2Re, (float)y2Re);
 
                     // To get an arrow in the middle of the line draw another line ending in the middle
 
-                    double arrowXRe = (x1 + x2Re) / 2;
-                    double arrowYRe = (y1 + y2Re) / 2;
-                    aORePen.CustomEndCap = bigArrow;
-                    rays.DrawLine(aORePen, (float)x1, (float)y1, (float)arrowXRe, (float)arrowYRe);
+                    double arrowXI = (x1 + x2I) / 2;
+                    double arrowYI = (y1 + y2I) / 2;
+                    aOIPen.CustomEndCap = bigArrow;
+                    rays.DrawLine(aOIPen, (float)x2I, (float)y2I, (float)arrowXI, (float)arrowYI);
 
+
+
+                    // Draws the aOR ray
+                    rays.DrawLine(aORPen, (float)x1, (float)y1, (float)x2R, (float)y2R);
+
+                    // To get an arrow in the middle of the line draw another line ending in the middle
+
+                    double arrowXR = (x1 + x2R) / 2;
+                    double arrowYR = (y1 + y2R) / 2;
+                    aORPen.CustomEndCap = bigArrow;
+                    rays.DrawLine(aORPen, (float)x1, (float)y1, (float)arrowXR, (float)arrowYR);
+
+
+
+                    if (double.IsNaN(angleRDegrees))
+                    {
+                        aoR.Text = "Total internal reflection has occurred";
+
+                        // Draws the end point for the reflected ray
+                        rays.DrawLine(aORePen, (float)x1, (float)y1, (float)x2Re, (float)y2Re);
+
+                        // To get an arrow in the middle of the line draw another line ending in the middle
+
+                        double arrowXRe = (x1 + x2Re) / 2;
+                        double arrowYRe = (y1 + y2Re) / 2;
+                        aORePen.CustomEndCap = bigArrow;
+                        rays.DrawLine(aORePen, (float)x1, (float)y1, (float)arrowXRe, (float)arrowYRe);
+
+                    }
+                    else
+                    {
+                        aoR.Text = angleRDegrees.ToString() + "°";
+
+                        // Draws a  dotted horizontal line for the normal if angle != 0 or 90
+                        if (Convert.ToDouble(angleOfIncidence.Text) != 0
+                            && Convert.ToDouble(angleOfIncidence.Text) != 90)
+                        {
+                            // Sets the attriubtes of the pen and draws the ray
+                            aORePen.DashStyle = DashStyle.Dot;
+                            aORePen.Width = 4;
+                            rays.DrawLine(aORePen, (float)x1, (float)y1, (float)x2Re, (float)y2Re);
+                        }
+                    }
+
+                    aOIPen.Dispose();
+                    aORPen.Dispose();
+                    aORePen.Dispose();
+                    rays.Dispose();
                 }
+
                 else
                 {
-                    aoR.Text = angleRDegrees.ToString() + "°";
-
-                    // Draws a  dotted horizontal line for the normal if angle != 0 or 90
-                    if (Convert.ToDouble(angleOfIncidence.Text) != 0
-                        && Convert.ToDouble(angleOfIncidence.Text) != 90)
-                    {
-                        // Sets the attriubtes of the pen and draws the ray
-                        aORePen.DashStyle = DashStyle.Dot;
-                        aORePen.Width = 4;
-                        rays.DrawLine(aORePen, (float)x1, (float)y1, (float)x2Re, (float)y2Re);
-                    }
+                    aoR.Text = "Angle of Refraction";
+                    initDraw();
                 }
-
-                aOIPen.Dispose();
-                aORPen.Dispose();
-                aORePen.Dispose();
-                rays.Dispose();
-            }
-
-            else
-            {
-                aoR.Text = "Angle of Refraction";
-                initDraw();
             }
         }
 
         private void flowLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
+            int borderThickness = 3;
+            Color borderColor = Color.White;
 
+            ControlPaint.DrawBorder(
+                e.Graphics,
+                flowLayoutPanel1.ClientRectangle,
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Left
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Top
+                borderColor, borderThickness, ButtonBorderStyle.Solid, // Right
+                borderColor, borderThickness, ButtonBorderStyle.Solid  // Bottom
+            );
         }
 
         // Refractive index 2
@@ -505,10 +507,9 @@ namespace Physics_Simulation
         {
             // Slighly increases the size of the bArrow in non power save
 
-            if (systemWideVariables.powerSave == false)
-            {
+         
                 bArrow.BackgroundImageLayout = ImageLayout.Stretch;
-            }
+            
 
 
         }
@@ -547,6 +548,7 @@ namespace Physics_Simulation
         }
         private void lineAnimate_Tick(object sender, EventArgs e)
         {
+
             // Changes line col based on the theme
             Color lineCol = Color.White;
 
@@ -585,6 +587,9 @@ namespace Physics_Simulation
             {
                 g.Dispose();
                 pen.Dispose();
+                
+                tableLayoutPanel1.Invalidate();
+
                 // Stop the timer
                 linesAnimate.Enabled = false;
             }

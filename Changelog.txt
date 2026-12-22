@@ -1,5 +1,18 @@
 Changelog:
 
+V1.3.0: STABLE 20/12/26 - Expanded new design
+	NEW: Design for the questions pages has been modernised. 
+	Added a new transition animation on the welcome screen, completing its look.
+	Fixed fatal issue with the extra help link on the question page
+	Fixed issues with the back arrow on the welcome screen
+
+V1.2.5: STABLE 26/11/26 - Improved Design
+	Updated the UI of boxes and buttons to match the new design
+	Brought back initial line animation in the new design
+	Fixed flickering issues with UI elements in the new diagram display
+	Fixed issues with displaying the welcome text
+	Updated back arrow and refraction text sizes
+
 V1.2.0: STABLE 22/11/26 - Interactive mode redesign now available
 	NEW: Welcome menu now shows options for all modes,. Backwards navigation done via the back arrow
 	NEW: allowed window snapping for Interactive mode, reintroduced the toolbar 
@@ -15,8 +28,6 @@ V1.2.0: STABLE 22/11/26 - Interactive mode redesign now available
 		Expanded new design to this screen.
 		Fixed diagram from disappearing under certain scenarios.
 		
-
-
 V1.1.0: STABLE 18/11/26
 	NEW Design, implemented on the welcome screen (coming to other screens later)
 	Removed legacy options menu

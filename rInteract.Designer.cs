@@ -97,6 +97,8 @@
             // 
             // flowLayoutPanel1
             // 
+            flowLayoutPanel1.BackColor = System.Drawing.Color.Black;
+            flowLayoutPanel1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             flowLayoutPanel1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             flowLayoutPanel1.Controls.Add(refractiveIndex2);
             flowLayoutPanel1.Controls.Add(rI2Text);

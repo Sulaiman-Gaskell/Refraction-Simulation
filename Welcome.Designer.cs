@@ -43,6 +43,7 @@
             bArrowSizeUp = new System.Windows.Forms.Timer(components);
             bArrowSizeDown = new System.Windows.Forms.Timer(components);
             updateText = new System.Windows.Forms.Timer(components);
+            fadeOut = new System.Windows.Forms.Timer(components);
             tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)bArrow).BeginInit();
             SuspendLayout();
@@ -51,15 +52,17 @@
             // 
             refractionInteract.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             refractionInteract.AutoSize = true;
+            refractionInteract.BackColor = System.Drawing.Color.Black;
             refractionInteract.Cursor = System.Windows.Forms.Cursors.Hand;
-            refractionInteract.Font = new System.Drawing.Font("Microsoft Sans Serif", 20F);
-            refractionInteract.Location = new System.Drawing.Point(246, 260);
+            refractionInteract.Font = new System.Drawing.Font("Microsoft Sans Serif", 12.5F);
+            refractionInteract.ForeColor = System.Drawing.Color.White;
+            refractionInteract.Location = new System.Drawing.Point(227, 244);
             refractionInteract.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
             refractionInteract.Name = "refractionInteract";
-            refractionInteract.Size = new System.Drawing.Size(629, 152);
+            refractionInteract.Size = new System.Drawing.Size(581, 142);
             refractionInteract.TabIndex = 0;
             refractionInteract.Text = "Interactive Mode";
-            refractionInteract.UseVisualStyleBackColor = true;
+            refractionInteract.UseVisualStyleBackColor = false;
             refractionInteract.Click += button1_Click;
             refractionInteract.MouseDown += refraction_MouseDown;
             refractionInteract.MouseEnter += refraction_MouseEnter;
@@ -93,7 +96,7 @@
             tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20.76264F));
             tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 25.15136F));
             tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 54.086F));
-            tableLayoutPanel1.Size = new System.Drawing.Size(1124, 906);
+            tableLayoutPanel1.Size = new System.Drawing.Size(1038, 849);
             tableLayoutPanel1.TabIndex = 3;
             tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
             // 
@@ -104,13 +107,14 @@
             bArrow.BackgroundImage = (System.Drawing.Image)resources.GetObject("bArrow.BackgroundImage");
             bArrow.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             bArrow.Cursor = System.Windows.Forms.Cursors.Hand;
-            bArrow.Location = new System.Drawing.Point(57, 6);
+            bArrow.Location = new System.Drawing.Point(52, 6);
             bArrow.Margin = new System.Windows.Forms.Padding(5, 6, 5, 6);
             bArrow.Name = "bArrow";
-            bArrow.Size = new System.Drawing.Size(71, 176);
+            bArrow.Size = new System.Drawing.Size(66, 164);
             bArrow.TabIndex = 6;
             bArrow.TabStop = false;
             bArrow.Click += bArrow_Click;
+            bArrow.Paint += bArrow_Paint;
             bArrow.MouseDown += bArrow_MouseDown;
             bArrow.MouseEnter += bArrow_MouseEnter;
             bArrow.MouseLeave += bArrow_MouseLeave;
@@ -126,10 +130,10 @@
             theme.Enabled = false;
             theme.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             theme.ForeColor = System.Drawing.Color.Transparent;
-            theme.Location = new System.Drawing.Point(1023, 3);
+            theme.Location = new System.Drawing.Point(944, 3);
             theme.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
             theme.Name = "theme";
-            theme.Size = new System.Drawing.Size(96, 114);
+            theme.Size = new System.Drawing.Size(89, 107);
             theme.TabIndex = 3;
             theme.UseVisualStyleBackColor = false;
             theme.Visible = false;
@@ -144,12 +148,12 @@
             wTxt.AutoSize = true;
             wTxt.BackColor = System.Drawing.Color.Transparent;
             wTxt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            wTxt.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-            wTxt.ForeColor = System.Drawing.SystemColors.Control;
-            wTxt.Location = new System.Drawing.Point(342, 0);
+            wTxt.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.125F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+            wTxt.ForeColor = System.Drawing.Color.White;
+            wTxt.Location = new System.Drawing.Point(397, 0);
             wTxt.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
             wTxt.Name = "wTxt";
-            wTxt.Size = new System.Drawing.Size(437, 188);
+            wTxt.Size = new System.Drawing.Size(241, 176);
             wTxt.TabIndex = 2;
             wTxt.Text = "Refraction Simulation\r\n";
             wTxt.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -160,18 +164,22 @@
             // 
             questions.Anchor = System.Windows.Forms.AnchorStyles.Top;
             questions.AutoSize = true;
+            questions.BackColor = System.Drawing.Color.Black;
             questions.Cursor = System.Windows.Forms.Cursors.Hand;
-            questions.Font = new System.Drawing.Font("Microsoft Sans Serif", 20F);
-            questions.Location = new System.Drawing.Point(264, 418);
+            questions.Font = new System.Drawing.Font("Microsoft Sans Serif", 12.5F);
+            questions.ForeColor = System.Drawing.Color.White;
+            questions.Location = new System.Drawing.Point(244, 392);
             questions.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
             questions.Name = "questions";
-            questions.Size = new System.Drawing.Size(593, 117);
+            questions.Size = new System.Drawing.Size(547, 110);
             questions.TabIndex = 5;
             questions.Text = "   Questions   ";
-            questions.UseVisualStyleBackColor = true;
+            questions.UseVisualStyleBackColor = false;
             questions.Click += questions_Click;
+            questions.MouseDown += questions_MouseDown;
             questions.MouseEnter += questions_MouseEnter;
             questions.MouseLeave += questions_MouseLeave;
+            questions.MouseUp += questions_MouseUp;
             // 
             // energySaver
             // 
@@ -182,10 +190,10 @@
             energySaver.Enabled = false;
             energySaver.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             energySaver.ForeColor = System.Drawing.Color.Transparent;
-            energySaver.Location = new System.Drawing.Point(942, 418);
+            energySaver.Location = new System.Drawing.Point(870, 392);
             energySaver.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
             energySaver.Name = "energySaver";
-            energySaver.Size = new System.Drawing.Size(96, 114);
+            energySaver.Size = new System.Drawing.Size(89, 107);
             energySaver.TabIndex = 4;
             energySaver.UseVisualStyleBackColor = false;
             energySaver.Visible = false;
@@ -211,13 +219,18 @@
             updateText.Interval = 3000;
             updateText.Tick += timer1_Tick;
             // 
+            // fadeOut
+            // 
+            fadeOut.Interval = 1;
+            fadeOut.Tick += fadeOut_Tick;
+            // 
             // welcomeScreen
             // 
-            AutoScaleDimensions = new System.Drawing.SizeF(13F, 32F);
+            AutoScaleDimensions = new System.Drawing.SizeF(12F, 30F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.SystemColors.ActiveCaptionText;
             BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            ClientSize = new System.Drawing.Size(1124, 906);
+            ClientSize = new System.Drawing.Size(1014, 777);
             Controls.Add(tableLayoutPanel1);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
@@ -249,6 +262,7 @@
         private System.Windows.Forms.Timer bArrowSizeUp;
         private System.Windows.Forms.Timer bArrowSizeDown;
         private System.Windows.Forms.Timer updateText;
+        private System.Windows.Forms.Timer fadeOut;
     }
 }
 
